@@ -6,26 +6,29 @@ using namespace std;
 
 int solution(int bridge_length, int weight, vector<int> truck_weights) {
     queue<int> q;
-    int time = 1;
-    int num = 0;
-    q.push(num);
-    int curW = truck_weights[0];
-    
+    int t = 1;
+    int totw = truck_weights[0];
+    int idx = 0;
+    int endT = 0;
+    q.push(idx);
     while(!q.empty()){
-        time++;
-        if(time>bridge_length){
-            if(q.front()!=-1)curW -= truck_weights[q.front()];
+        t++;
+        if(t>bridge_length){
+            if(q.front()!=-1){
+                totw -= truck_weights[q.front()];
+            }
             q.pop();
         }
-        if(num < truck_weights.size()-1){
-            if(weight>=curW + truck_weights[num+1]){
-                num++;
-                q.push(num);
-                curW += truck_weights[num];
+        if(idx < truck_weights.size()-1){
+            if(totw+truck_weights[idx+1]<=weight){
+                idx++;
+                totw += truck_weights[idx];
+                q.push(idx);
+                continue;
             }
-            else q.push(-1);
+            q.push(-1);
         }
-        
+
     }
-    return time;
+    return t;
 }
