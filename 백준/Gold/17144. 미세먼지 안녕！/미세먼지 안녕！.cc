@@ -1,135 +1,109 @@
-#include <bits/stdc++.h>
-
+#include <iostream>
+#include <string>
+#include <vector>
+#include <queue>
+#include <algorithm>
+#include <cstring>
 using namespace std;
-queue<int>q;
-int R,C,T,ans;
-int arr[51][51];
-int temp[51][51];
+
+int room[53][53];
+int tmp[53][53];
 int dx[4] = {1,0,-1,0};
-int dy[4] = {0,1,0,-1};
-void down_move(){
-    int idx = q.back();
-    for(int i=3;i<=C;i++){
-        temp[idx][i] = arr[idx][i-1];
-        arr[idx][i-1] = 0;
-    }
-    for(int i=idx+1;i<=R;i++){
-        temp[i][C] = arr[i-1][C];
-        arr[i-1][C] = 0;
-    }
-    for(int i=C-1;i>0;i--){
-        temp[R][i] = arr[R][i+1];
-        arr[R][i+1] = 0;
-    }
-    for(int i=R-1;i>=idx;i--){
-        if(arr[i][1]==-1){
-            temp[i][1]=-1;
-            arr[i+1][1] = 0;
-            continue;
-        }
-        temp[i][1] = arr[i+1][1];
-        arr[i+1][1] = 0;
-    }
-    for(int i=1;i<=R;i++){
-        for(int j=1;j<=C;j++){
-            if(temp[i][j]!=0){
-                arr[i][j] = temp[i][j];
-            }
-        }
-    }
-    memset(temp,0,sizeof(temp));
-    
-    return;
-    
-}
-void up_move(){
-    int idx = q.front();
-    for(int i=3;i<=C;i++){
-        temp[idx][i] = arr[idx][i-1];
-        arr[idx][i-1] = 0;
-
-    } 
-    for(int i=idx-1;i>0;i--){
-        temp[i][C] = arr[i+1][C];
-        arr[i+1][C] = 0;
-
-    }
-    for(int i=C-1;i>0;i--){
-        temp[1][i] = arr[1][i+1];
-        arr[1][i+1] = 0;
-
-    }
-    for(int i=2;i<=idx;i++){
-        if(arr[i][1]==-1){
-            temp[i][1]=-1;
-            arr[i-1][1] = 0;
-            continue;
-        }
-        temp[i][1] = arr[i-1][1];
-        arr[i-1][1] = 0;
-
-    }
-    for(int i=1;i<=R;i++){
-        for(int j=1;j<=C;j++){
-            if(temp[i][j]!=0){
-                arr[i][j] = temp[i][j];
-            }
-        }
-    }
-        
-    memset(temp,0,sizeof(temp));
-    return;
-}
-void spread(){
-    for(int i=1;i<=R;i++){
-        for(int j=1;j<=C;j++){
-            if(arr[i][j]!=0||arr[i][j]!=-1){
-                int sp = arr[i][j]/5;
-                for(int k=0;k<4;k++){
-                    int nx = i+dx[k];
-                    int ny = j+dy[k];
-                    if(nx<1 || nx>R | ny<1 || ny>C || arr[nx][ny]==-1)continue;
-                    temp[nx][ny] += sp;
-                    arr[i][j] -= sp;
-                    
-                }
-                temp[i][j] += arr[i][j];
-            }
-        }
-    }
-    for(int i=1;i<=R;i++){
-        for(int j=1;j<=C;j++){
-            arr[i][j] = temp[i][j];
-        }
-    }
-    memset(temp,0,sizeof(temp));
-    return;
-}
-void solution(int cnt){
-    if(cnt == T){
-        for(int i=1;i<=R;i++){
-            for(int j=1;j<=C;j++){
-                if(arr[i][j]!=-1)ans += arr[i][j];
-            }
-        }
-        return;
-    }
-    spread();
-    up_move();
-    down_move();
-    solution(cnt+1);
-}
+int dy[4] = {0,-1,0,1};
+queue<pair<int,int>> q;
 int main(){
-    ios::sync_with_stdio(false);
-    cin.tie(0);
-    
-    cin >> R >> C >> T;
-    for(int i=1;i<=R;i++){
-        for(int j=1;j<=C;j++){
-            cin >> arr[i][j];
-            if(arr[i][j]==-1)q.push(i);
+    int r,c,t;
+    cin >> r >> c >> t;
+
+    for(int i=1;i<=r;i++){
+        for(int j=1;j<=c;j++){
+            cin >> room[i][j];
+            if(room[i][j]==-1)q.push({i,j});
         }
     }
-    solution(0);
-    cout<<ans;
-}   
+
+    while(t-- >0){
+        for(int i=1;i<=r;i++){
+            for(int j=1;j<=c;j++){
+                if(room[i][j]!=0&&room[i][j]!=-1){
+                    int sp = room[i][j]/5;
+                    for(int k=0;k<4;k++){
+                        int nx = i + dx[k];
+                        int ny = j + dy[k];
+                        if(nx<1||ny<1||nx>r||ny>c)continue;
+                        if(room[nx][ny]==-1)continue;
+                        tmp[nx][ny] += sp;
+                        room[i][j] -= sp;
+                    }
+                    tmp[i][j] += room[i][j];
+                }
+            }
+        }
+        
+        for(int i=1;i<=r;i++){
+            for(int j=1;j<=c;j++){
+                if(room[i][j]==-1)continue;
+                room[i][j] = tmp[i][j];
+            }
+        }
+        
+        memset(tmp,0,sizeof(tmp));
+        auto up = q.front();q.pop();
+        auto down = q.front();q.pop();
+        room[up.first - 1][1] = 0;     
+        room[down.first + 1][1] = 0;
+        for(int i=up.second+2;i<=c;i++){
+            tmp[up.first][i] = room[up.first][i-1];
+            room[up.first][i-1] = 0;
+
+        }
+        for(int i=up.first-1;i>0;i--){
+            tmp[i][c] = room[i+1][c];
+            room[i+1][c] = 0;
+        }
+        for(int i=c-1;i>0;i--){
+            tmp[1][i] = room[1][i+1];
+            room[1][i+1] = 0;
+        }
+        for(int i=1+1;i<up.first;i++){
+            tmp[i][1] = room[i-1][1];
+            room[i-1][1] = 0;
+        }
+        
+        
+
+        for(int i=down.second+2;i<=c;i++){
+            tmp[down.first][i] = room[down.first][i-1];
+            room[down.first][i-1] = 0;
+        }
+        for(int i=down.first+1;i<=r;i++){
+            tmp[i][c] = room[i-1][c];
+            room[i-1][c] = 0;
+        }
+        for(int i=c-1;i>0;i--){
+            tmp[r][i] = room[r][i+1];
+            room[r][i+1] = 0;
+        }
+        for(int i=r-1;i>down.first;i--){
+            tmp[i][1] = room[i+1][1];
+            room[i+1][1] = 0;
+        }
+        
+        for(int i=1;i<=r;i++){
+            for(int j=1;j<=c;j++){
+                if(tmp[i][j]!=0)room[i][j] = tmp[i][j];
+            }
+        }
+        memset(tmp,0,sizeof(tmp));
+        q.push(up);
+        q.push(down);
+    }
+    int ans = 0;
+    for(int i=1;i<=r;i++){
+        for(int j=1;j<=c;j++){
+            ans = ans + max(0,room[i][j]);
+        }
+    }
+    cout << ans ;
+    return 0;
+}
