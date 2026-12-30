@@ -2,39 +2,33 @@
 #include <vector>
 #include <queue>
 #include <algorithm>
+#include <iostream>
 using namespace std;
+int ans[20002];
 
 int solution(int n, vector<vector<int>> edge) {
-    int answer = 0;
-    vector<vector<int>> adj(n+1);
-    vector<int> dist(n+1,-1);
-    
-    for(const auto& node : edge){
-        adj[node[0]].push_back(node[1]);
-        adj[node[1]].push_back(node[0]);
-    }
-    
-    
     queue<int> q;
+    
+    vector<vector<int>> v(n+2);
+    for(int i=0;i<edge.size();i++){
+        v[edge[i][0]].push_back(edge[i][1]);
+        v[edge[i][1]].push_back(edge[i][0]);
+    }
+    for(int i=2;i<=n;i++) ans[i] = -1;
+
     q.push(1);
-    dist[1] = 0;
     while(!q.empty()){
-        auto node = q.front(); q.pop();
-        for(int i=0;i<adj[node].size();i++){
-            if(dist[adj[node][i]]==-1){
-                dist[adj[node][i]] = dist[node] + 1;
-                q.push(adj[node][i]);
-            }
+        int cur = q.front();q.pop();
+        for(int j=0;j<v[cur].size();j++){
+            int nxt = v[cur][j];
+            if(ans[nxt]!=-1)continue;
+            ans[nxt] = ans[cur] + 1;
+            q.push(nxt);
         }
     }
+    for(int i=1;i<=n;i++)
+        cout << ans[i] << ' ';
     
-    sort(dist.begin()+1,dist.begin()+n+1);
-    int maxdist = dist[n];
-    answer++;
-    for(int i=n-1;i>1;i--){
-        if(maxdist>dist[i])return answer;
-        answer++;
-    }
+    return count(ans+1,ans+n+1,*max_element(ans+1,ans+n+1));
     
-    return answer;
 }
